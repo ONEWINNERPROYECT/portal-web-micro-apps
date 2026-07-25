@@ -1,11 +1,14 @@
 import type { Metadata } from 'next'
-import { GeistSans, GeistMono } from 'next/font/google'
-const geistSans = Geist({ subsets: ['latin'] });
-const geistMono = GeistMono({ subsets: ['latin'] });
+import { Inter } from 'next/font/google'
 import './globals.css'
 import { AuthProvider } from '@/context/AuthContext'
 import { LanguageProvider } from '@/context/LanguageContext'
 import { ToastProvider } from '@/components/ui/Toast'
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+})
 
 export const metadata: Metadata = {
   title: "Micro-Apps Portal",
@@ -14,10 +17,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: {
+  children: React.ReactNode
+}) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="min-h-screen antialiased bg-background text-foreground">
+    <html lang="es" className={inter.variable}>
+      <body className={`${inter.className} min-h-screen antialiased bg-base-100 text-base-content font-sans`}>
         <AuthProvider>
           <LanguageProvider>
             <ToastProvider>

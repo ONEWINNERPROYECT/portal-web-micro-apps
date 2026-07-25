@@ -1,3 +1,6 @@
+'use client'
+'use client'
+'use client'
 import React, { createContext, useState, useContext, useEffect, useTransition } from 'react';
 
 type Language = 'es' | 'en';

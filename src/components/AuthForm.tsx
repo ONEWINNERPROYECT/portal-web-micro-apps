@@ -1,3 +1,4 @@
+'use client'
 "use client"
 
 import { useState } from "react"
@@ -5,11 +6,10 @@ import { cn } from "@/lib/utils"
 import { useAuth } from "@/context/AuthContext"
 import { Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle } from "lucide-react"
 import { FormEvent } from "react"
-import { useTranslation } from "@/context/LanguageContext"
+import { useLanguage } from "@/context/LanguageContext"
 import { GlassCard } from "@/components/ui/GlassCard"
 import { GlowButton } from "@/components/ui/GlowButton"
 import { Input } from "@/components/ui/Input"
-import { InputError } from "@/components/ui/InputError"
 
 type AuthFormProps = {
   type: "login" | "signup" | "forgot-password"
@@ -25,7 +25,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
   const [success, setSuccess] = useState(false)
 
   const { signInWithEmail, signUpWithEmail, resetPassword } = useAuth()
-  const { t } = useTranslation()
+  const { language } = useLanguage()
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -56,7 +56,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
         }
       }
     } catch (err) {
-      setError(t('common.error') || "An unexpected error occurred")
+      setError("Error")
     } finally {
       setLoading(false)
     }
@@ -64,17 +64,17 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
 
   const getSubtitle = () => {
     switch (type) {
-      case "login": return t('auth.login.subtitle') || "Enter your credentials to access your account"
-      case "signup": return t('auth.signup.subtitle') || "Create your account to get started"
-      case "forgot-password": return t('auth.forgotPassword.subtitle') || "Enter your email to reset your password"
+      case "login": return "Enter your credentials to access your account"
+      case "signup": return "Create your account to get started"
+      case "forgot-password": return "Enter your email to reset your password"
     }
   }
 
   const getButtonText = () => {
     switch (type) {
-      case "login": return loading ? t('common.signingIn') || "Signing in..." : t('common.signIn') || "Sign In"
-      case "signup": return loading ? t('common.creatingAccount') || "Creating account..." : t('common.createAccount') || "Create Account"
-      case "forgot-password": return loading ? t('common.sendingResetLink') || "Sending reset link..." : t('common.sendResetLink') || "Send Reset Link"
+      case "login": return loading ? "Signing in..." : "Sign In"
+      case "signup": return loading ? "Creating account..." : "Create Account"
+      case "forgot-password": return loading ? "Sending reset link..." : "Send Reset Link"
     }
   }
 
@@ -97,11 +97,11 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
           <div className="mb-4 rounded-full bg-green-500/20 p-3 ring-4 ring-green-500/30">
             <CheckCircle className="h-8 w-8 text-green-400" />
           </div>
-          <h3 className="mb-2 text-lg font-semibold text-foreground">{t('common.success') || "Success"}</h3>
+          <h3 className="mb-2 text-lg font-semibold text-foreground">{"Success"}</h3>
           <p className="text-muted-foreground">
-            {type === "login" && (t('form.messages.successLogin') || "You are now signed in!")}
-            {type === "signup" && (t('form.messages.successSignup') || "Your account has been created!")}
-            {type === "forgot-password" && (t('form.messages.successForgotPassword') || "Check your email for reset instructions.")}
+            {type === "login" && ("You are now signed in!")}
+            {type === "signup" && ("Your account has been created!")}
+            {type === "forgot-password" && ("Check your email for reset instructions.")}
           </p>
         </div>
       ) : (
@@ -109,7 +109,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
           {type === "signup" && (
             <div className="space-y-2">
               <label htmlFor="fullName" className="text-sm font-medium text-foreground">
-                {t('form.labels.name') || "Full Name"}
+                {"Full Name"}
               </label>
               <Input
                 id="fullName"
@@ -118,14 +118,14 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
                 onChange={(e) => setFullName(e.target.value)}
                 required={type === "signup"}
                 leftIcon={<User className="h-5 w-5" />}
-                placeholder={t('placeholders.name') || "John Doe"}
+                placeholder={"John Doe"}
               />
             </div>
           )}
 
           <div className="space-y-2">
             <label htmlFor="email" className="text-sm font-medium text-foreground">
-              {t('form.labels.email') || "Email Address"}
+              {"Email Address"}
             </label>
             <Input
               id="email"
@@ -134,7 +134,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
               onChange={(e) => setEmail(e.target.value)}
               required
               leftIcon={<Mail className="h-5 w-5" />}
-              placeholder={t('placeholders.email') || "you@example.com"}
+              placeholder={"you@example.com"}
             />
           </div>
 
@@ -142,11 +142,11 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label htmlFor="password" className="text-sm font-medium text-foreground">
-                  {t('form.labels.password') || "Password"}
+                  {"Password"}
                 </label>
                 {type === "login" && (
                   <a href="/forgot-password" className="text-sm text-primary hover:underline">
-                    {t('links.forgotPassword') || "Forgot password?"}
+                    {"Forgot password?"}
                   </a>
                 )}
               </div>
@@ -162,7 +162,12 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
             </div>
           )}
 
-          <InputError>{error}</InputError>
+          {error && (
+            <div className="mt-2 flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-red-400">
+              <AlertCircle className="h-5 w-5" />
+              <p className="text-sm">{error}</p>
+            </div>
+          )}
 
           <GlowButton
             type="submit"
@@ -179,17 +184,17 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
       <div className="mt-8 text-center">
         {type === "login" && (
           <p className="text-muted-foreground">
-            {t('common.alreadyHaveAccount') || "Already have an account?"}{' '}
+            {"Already have an account?"}{' '}
             <a href="/signup" className="font-medium text-primary hover:underline">
-              {t('links.signup') || "Sign up"}
+              {"Sign up"}
             </a>
           </p>
         )}
         {type === "signup" && (
           <p className="text-muted-foreground">
-            {t('common.welcome') || "Welcome"},{' '}
+            {"Welcome"},{' '}
             <a href="/login" className="font-medium text-primary hover:underline">
-              {t('links.login') || "Sign in"}
+              {"Sign in"}
             </a>
           </p>
         )}

@@ -5,7 +5,7 @@ import { cookies } from 'next/headers'
 
 const protectedRoutes = ['/welcome', '/welcome/', '/welcome/page', '/auth', '/dashboard', '/profile', '/settings']
 
-export function proxy(request: NextRequest): Promise<NextResponse> {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const response = NextResponse.next()
   const url = request.nextUrl.clone()
   const path = url.pathname

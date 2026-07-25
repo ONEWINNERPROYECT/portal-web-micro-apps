@@ -1,3 +1,4 @@
+'use client'
 import { forwardRef } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -23,10 +24,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           className={cn(
-            'w-full rounded-xl border bg-background py-3',
-            'text-foreground placeholder:text-muted-foreground',
-            'transition-all duration-200',
-            'focus:outline-none focus:ring-2',
+            'w-full px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white placeholder:text-white/50',
+            'transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-purple-500',
             leftIcon && 'pl-10',
             rightIcon && 'pr-10',
             errorClasses,

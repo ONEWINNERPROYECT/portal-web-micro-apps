@@ -1,7 +1,12 @@
-"use client"
+'use client'
 
+import { createClient, Session, User } from '@supabase/supabase-js'
 import { createContext, useContext, useState, ReactNode } from 'react'
-import { Session, User } from '@supabase/supabase-js'
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
+  process.env.NEXT_PUBLIC_PUBLISHABLE_KEY ?? ''
+)
 
 interface AuthContextType {
   user: User | null
@@ -20,18 +25,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithEmail = async (email: string, password: string) => {
     try {
-      const response = await fetch('/api/auth/sign-in', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
       })
-      const data = await response.json()
-      if (response.ok && data.user) {
+
+      if (error) {
+        return { error }
+      }
+
+      if (data.user) {
         setUser(data.user)
         setSession(data.session)
         return { error: null }
       }
-      return { error: new Error(data.error || 'Sign in failed') }
+
+      return { error: new Error('Sign in failed') }
     } catch (error) {
       return { error: error as Error }
     }
@@ -39,18 +48,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUpWithEmail = async (email: string, password: string, fullName: string) => {
     try {
-      const response = await fetch('/api/auth/sign-up', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, fullName })
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
+          },
+        },
       })
-      const data = await response.json()
-      if (response.ok && data.user) {
+
+      if (error) {
+        return { error, user: null }
+      }
+
+      if (data.user) {
         setUser(data.user)
         setSession(data.session)
         return { error: null, user: data.user }
       }
-      return { error: new Error(data.error || 'Sign up failed'), user: null }
+
+      return { error: new Error('Sign up failed'), user: null }
     } catch (error) {
       return { error: error as Error, user: null }
     }
@@ -58,16 +76,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const resetPassword = async (email: string) => {
     try {
-      const response = await fetch('/api/auth/reset-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email })
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: process.env.NEXT_PUBLIC_APP_URL ?? undefined,
       })
-      const data = await response.json()
-      if (response.ok) {
-        return { error: null }
+
+      if (error) {
+        return { error }
       }
-      return { error: new Error(data.error || 'Reset password failed') }
+
+      return { error: null }
     } catch (error) {
       return { error: error as Error }
     }
@@ -75,7 +92,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     try {
-      await fetch('/api/auth/sign-out', { method: 'POST' })
+      const { error } = await supabase.auth.signOut()
+      if (error) {
+        console.error('Sign out error:', error)
+        return
+      }
       setUser(null)
       setSession(null)
     } catch (error) {
